@@ -489,6 +489,9 @@ pub fn post_record(
 /// The SQL endpoint enables use of SurrealQL queries.
 /// 
 /// https://surrealdb.com/docs/reference/rest-api/http-protocol#sql
+/// 
+/// See also:
+/// https://surrealdb.com/docs/reference/protocols/http-protocol#parameters
 pub fn run_sql(
   connection: Connection,
   query: String,
@@ -496,7 +499,7 @@ pub fn run_sql(
   decoder: decode.Decoder(a),
 ) -> Result(List(SurrealResponse(a)), suweal.SurrealError) {
   use req <- result.try(
-    request.to(connection.endpoint <> "/sql")
+    request.to(connection.endpoint <> "/rpc")
     |> result.replace_error(suweal.InvalidUrl),
   )
 
@@ -505,17 +508,34 @@ pub fn run_sql(
       req
       |> request.set_method(http.Post)
       |> apply_headers(connection)
-      |> request.set_query(
-        parameters
-        |> list.map(fn(entry) { #(entry.0, surreal_ql.to_string(entry.1)) }),
-      )
-      |> request.set_body(query),
+      |> request.set_header("Content-Type", "application/json")
+      |> request.set_body(
+        json.object([
+          // '{"id": 1, "method": "query", "params": ["CREATE person CONTENT $data", {"data": {"name": "Ann", "tags": ["a", "b"]}}]}'
+          #("id", json.int(1)),
+          #("method", json.string("query")),
+          #(
+            "params",
+            json.preprocessed_array([
+              json.string(query),
+              json.object(
+                parameters
+                |> list.map(fn(entry) {
+                  #(entry.0, surreal_ql.to_json(entry.1))
+                }),
+              ),
+            ]),
+          ),
+        ])
+        |> json.to_string(),
+      ),
     )
     |> result.map_error(suweal.HttpError),
   )
 
   resp.body
-  |> json.parse(suweal.result_decoder(decoder))
+  |> json.parse(suweal.rpc_result_decoder(suweal.result_decoder(decoder)))
+  |> result.map(fn(response) { response.result })
   |> result.map_error(suweal.FailedToDecode)
   |> result.flatten()
 }

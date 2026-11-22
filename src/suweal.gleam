@@ -141,6 +141,19 @@ pub fn result_decoder(
   ])
 }
 
+pub type RPCResponse(a) {
+  RPCResponse(id: Int, result: a)
+}
+
+pub fn rpc_result_decoder(
+  internal: decode.Decoder(a),
+) -> decode.Decoder(RPCResponse(a)) {
+  use id <- decode.field("id", decode.int)
+  use result <- decode.field("result", internal)
+
+  decode.success(RPCResponse(id, result))
+}
+
 pub fn auth_result_decoder() -> decode.Decoder(Result(String, SurrealError)) {
   decode.one_of(
     {

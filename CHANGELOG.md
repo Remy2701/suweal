@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 0.8.1
+Released on November 22nd 2026
+
+### Bug fixes
+- Replaced /sql endpoint with /rpc endpoint in `run_sql` function to support improve parameter support.
+
 ## Version 0.8.0
 Released on November 21st 2026.
 
