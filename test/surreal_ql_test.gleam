@@ -86,6 +86,12 @@ pub fn surreal_ql_array_to_json_test() {
   )
 }
 
+pub fn surreal_ql_bytes_to_json_test() {
+  surreal_ql.Bytes(<<97, 98, 99>>)
+  |> surreal_ql.to_json
+  |> should.equal(json.string("616263"))
+}
+
 //-----------------------------------------------------------------------------------------------//
 //                                            To String                                            //
 //-----------------------------------------------------------------------------------------------//
@@ -169,6 +175,12 @@ pub fn surreal_ql_array_to_string_test() {
   |> should.equal("[\"a\", \"b\", \"c\"]")
 }
 
+pub fn surreal_ql_bytes_to_string_test() {
+  surreal_ql.Bytes(<<97, 98, 99>>)
+  |> surreal_ql.to_string
+  |> should.equal("b\"616263\"")
+}
+
 //-----------------------------------------------------------------------------------------------//
 //                                        From JSON Value                                        //
 //-----------------------------------------------------------------------------------------------//
@@ -231,6 +243,12 @@ pub fn surreal_ql_object_from_json_test() {
       #("key2", surreal_ql.Int(42)),
     ]),
   )
+}
+
+pub fn surreal_ql_bytes_from_json_test() {
+  value.BitArray(<<97, 98, 99>>)
+  |> surreal_ql.from_value
+  |> should.equal(surreal_ql.Bytes(<<97, 98, 99>>))
 }
 
 //-----------------------------------------------------------------------------------------------//

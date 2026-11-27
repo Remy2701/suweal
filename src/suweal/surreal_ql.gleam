@@ -1,3 +1,4 @@
+import gleam/bit_array
 import gleam/float
 import gleam/int
 import gleam/json
@@ -22,6 +23,7 @@ pub type SurrealQL {
   /// handled properly.
   Raw(String)
   Array(List(SurrealQL))
+  Bytes(BitArray)
 }
 
 /// Transforms the given option into a SurrealQL value, if the provided [value] 
@@ -80,6 +82,7 @@ pub fn to_string(value: SurrealQL) -> String {
       let item_strings = items |> list.map(to_string) |> string.join(", ")
       "[" <> item_strings <> "]"
     }
+    Bytes(b) -> "b\"" <> bit_array.base16_encode(b) <> "\""
   }
 }
 
@@ -99,6 +102,7 @@ pub fn to_json(value: SurrealQL) -> json.Json {
     }
     Raw(s) -> json.string(s)
     Array(items) -> json.array(items, to_json)
+    Bytes(b) -> json.string(bit_array.base16_encode(b))
   }
 }
 
@@ -114,5 +118,6 @@ pub fn from_value(value: value.Value) -> SurrealQL {
     value.Object(inner) ->
       list.map(inner, pair.map_second(_, from_value))
       |> Object
+    value.BitArray(inner) -> Bytes(inner)
   }
 }

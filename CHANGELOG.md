@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 0.9.0
+Released on November 27th, 2026.
+
+### Dependencies
+- Upgraded omcg to v0.4.0
+- Upgraded pont to v1.3.0
+
+### New features
+- Added support for `Bytes` type in SurrealQL
+
 ## Version 0.8.1
 Released on November 22nd 2026
 

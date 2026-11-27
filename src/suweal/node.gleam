@@ -1141,6 +1141,14 @@ fn surreal_value_to_module(value: surreal_ql.SurrealQL) -> module.Module {
         module.literal.list(list.map(values, surreal_value_to_module)),
       )
       |> module.add_import(["suweal", "surreal_ql"])
+    surreal_ql.Bytes(value) ->
+      module.binop.access(
+        module.identifier.create("surreal_ql"),
+        module.identifier.create("Bytes"),
+      )
+      |> module.function_call.create()
+      |> module.function_call.add(module.literal.bit_array(value))
+      |> module.add_import(["suweal", "surreal_ql"])
   }
 }
 
