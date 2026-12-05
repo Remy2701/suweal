@@ -620,6 +620,9 @@ pub type Node {
 
   /// https://surrealdb.com/docs/reference/query-language/statements/delete
   Delete(only: Bool, target: Node, where: Option(Node))
+
+  /// https://surrealdb.com/docs/reference/query-language/language-primitives/casting
+  Casting(type_: SurrealType, expression: Node)
 }
 
 pub fn to_string(node: Node) -> String {
@@ -873,6 +876,9 @@ pub fn to_string(node: Node) -> String {
         option.Some(node) -> " WHERE " <> to_string(node)
         option.None -> ""
       }
+
+    Casting(type_:, expression:) ->
+      "<" <> surreal_type.to_string(type_) <> ">" <> to_string(expression)
   }
 }
 
@@ -1064,6 +1070,8 @@ pub fn replace_variables(
         target: replace_variables(target, values),
         where: option.map(where, replace_variables(_, values)),
       )
+    Casting(expression:, ..) ->
+      Casting(..node, expression: replace_variables(expression, values))
   }
 }
 
@@ -1552,6 +1560,21 @@ pub fn to_module(node: Node) -> module.Module {
       |> module.function_call.add_with_alias(
         "where",
         option_of(where, to_module),
+      )
+      |> module.add_import(["suweal", "node"])
+    Casting(type_:, expression:) ->
+      module.binop.access(
+        module.identifier.create("node"),
+        module.identifier.create("Casting"),
+      )
+      |> module.function_call.create()
+      |> module.function_call.add_with_alias(
+        "type_",
+        surreal_type_to_module(type_),
+      )
+      |> module.function_call.add_with_alias(
+        "expression",
+        to_module(expression),
       )
       |> module.add_import(["suweal", "node"])
   }

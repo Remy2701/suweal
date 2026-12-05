@@ -4,6 +4,7 @@
 
 ### New features
 - Added support for `Contains`, `ContainsAll`, and `ContainsNone` operators in SurrealQL.
+- Added support for `Casting` nodes in SurrealQL.
 
 ### Bug fixes
 - Replaced `None` with `Null` in SurrealQL value handling.
