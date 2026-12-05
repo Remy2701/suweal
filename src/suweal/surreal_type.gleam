@@ -321,7 +321,7 @@ pub fn value_to_gleam_module(
     None ->
       module.binop.access(
         module.identifier.create("surreal_ql"),
-        module.identifier.create("None"),
+        module.identifier.create("Null"),
       )
       |> module.add_import(["suweal", "surreal_ql"])
   }

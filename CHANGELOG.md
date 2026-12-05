@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 0.9.1
+
+### Bug fixes
+- Replaced `None` with `Null` in SurrealQL value handling.
+
 ## Version 0.9.0
 Released on November 27th, 2026.
 

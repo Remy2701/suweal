@@ -1000,5 +1000,5 @@ pub fn none_value_to_gleam_module_test() {
 
   module
   |> module.module_node_to_string()
-  |> should.equal("surreal_ql.None")
+  |> should.equal("surreal_ql.Null")
 }
