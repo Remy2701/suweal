@@ -56,6 +56,9 @@ pub type Operator {
   Indexing
   And
   Or
+  Contains
+  ContainsAll
+  ContainsNone
 }
 
 /// Converts an [Operator] into its [String] representation in SurrealQL.
@@ -76,6 +79,9 @@ pub fn operator_to_string(operator: Operator) -> String {
     Indexing -> "["
     And -> " AND "
     Or -> " OR "
+    Contains -> " CONTAINS "
+    ContainsAll -> " CONTAINS ALL "
+    ContainsNone -> " CONTAINS NONE "
   }
 }
 
@@ -99,6 +105,9 @@ pub fn operator_to_module(operator: Operator) -> module.Module {
       Indexing -> "Indexing"
       And -> "And"
       Or -> "Or"
+      Contains -> "Contains"
+      ContainsAll -> "ContainsAll"
+      ContainsNone -> "ContainsNone"
     }),
   )
   |> module.add_import(["suweal", "node"])

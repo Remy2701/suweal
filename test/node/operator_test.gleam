@@ -96,6 +96,24 @@ pub fn operator_or_to_string_test() {
   |> should.equal(" OR ")
 }
 
+pub fn operator_contains_to_string_test() {
+  node.Contains
+  |> node.operator_to_string()
+  |> should.equal(" CONTAINS ")
+}
+
+pub fn operator_contains_all_to_string_test() {
+  node.ContainsAll
+  |> node.operator_to_string()
+  |> should.equal(" CONTAINS ALL ")
+}
+
+pub fn operator_contains_none_to_string_test() {
+  node.ContainsNone
+  |> node.operator_to_string()
+  |> should.equal(" CONTAINS NONE ")
+}
+
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 //                                           To Module                                           //
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
@@ -203,4 +221,25 @@ pub fn operator_or_to_module_test() {
   |> node.operator_to_module()
   |> common.assert_import("import suweal/node")
   |> common.assert_node("node.Or")
+}
+
+pub fn operator_contains_to_module_test() {
+  node.Contains
+  |> node.operator_to_module()
+  |> common.assert_import("import suweal/node")
+  |> common.assert_node("node.Contains")
+}
+
+pub fn operator_contains_all_to_module_test() {
+  node.ContainsAll
+  |> node.operator_to_module()
+  |> common.assert_import("import suweal/node")
+  |> common.assert_node("node.ContainsAll")
+}
+
+pub fn operator_contains_none_to_module_test() {
+  node.ContainsNone
+  |> node.operator_to_module()
+  |> common.assert_import("import suweal/node")
+  |> common.assert_node("node.ContainsNone")
 }

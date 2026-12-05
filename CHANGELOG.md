@@ -1,6 +1,9 @@
 # Changelog
 
-## Version 0.9.1
+## Version 0.10.0
+
+### New features
+- Added support for `Contains`, `ContainsAll`, and `ContainsNone` operators in SurrealQL.
 
 ### Bug fixes
 - Replaced `None` with `Null` in SurrealQL value handling.
