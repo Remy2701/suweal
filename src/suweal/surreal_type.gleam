@@ -15,6 +15,7 @@ pub type SurrealType {
   Array(SurrealType)
   Point
   Object
+  Duration
   None
 }
 
@@ -30,6 +31,7 @@ pub fn from_string(str: String) -> Result(SurrealType, String) {
       Ok(Option(inner_type))
     }
     "object" -> Ok(Object)
+    "duration" -> Ok(Duration)
     "none" -> Ok(None)
     _ -> Error("Unknown type: " <> str)
   }
@@ -87,6 +89,12 @@ pub fn to_gleam_type(kind: SurrealType) -> module.Module {
         module.identifier.create("Value"),
       )
       |> module.add_import(["pont", "value"])
+    Duration ->
+      module.binop.access(
+        module.identifier.create("duration"),
+        module.identifier.create("Duration"),
+      )
+      |> module.add_import(["suweal", "duration"])
     None -> module.identifier.create("Nil")
   }
 }
@@ -104,6 +112,7 @@ pub fn to_string(type_: SurrealType) -> String {
     Array(inner) -> "array<" <> to_string(inner) <> ">"
     Point -> "geometry<Point>"
     Object -> "object"
+    Duration -> "duration"
     None -> "none"
   }
 }
@@ -157,6 +166,12 @@ pub fn to_gleam_module(
         module.identifier.create("Point"),
       )
       |> module.add_import(["suweal", "point"])
+    Duration ->
+      module.binop.access(
+        module.identifier.create("duration"),
+        module.identifier.create("Duration"),
+      )
+      |> module.add_import(["suweal", "duration"])
     None -> module.identifier.create("Nil")
     Object ->
       module.binop.access(
@@ -317,6 +332,13 @@ pub fn value_to_gleam_module(
       ))
       |> module.function_call.add(module.identifier.create(name))
       |> module.add_import(["suweal", "point"])
+    Duration ->
+      module.function_call.create(module.binop.access(
+        module.identifier.create("surreal_ql"),
+        module.identifier.create("Duration"),
+      ))
+      |> module.function_call.add(module.identifier.create(name))
+      |> module.add_import(["suweal", "surreal_ql"])
     Object -> module.identifier.create(name)
     None ->
       module.binop.access(

@@ -64,6 +64,13 @@ pub fn surreal_type_object_from_string_test() {
   |> should.equal(surreal_type.Object)
 }
 
+pub fn surreal_type_duration_from_string_test() {
+  "duration"
+  |> surreal_type.from_string
+  |> should.be_ok()
+  |> should.equal(surreal_type.Duration)
+}
+
 pub fn invalid_surreal_type_from_string_test() {
   "invalid"
   |> surreal_type.from_string
@@ -144,6 +151,12 @@ pub fn surreal_type_object_to_string_test() {
   surreal_type.Object
   |> surreal_type.to_string
   |> should.equal("object")
+}
+
+pub fn surreal_type_duration_to_string_test() {
+  surreal_type.Duration
+  |> surreal_type.to_string
+  |> should.equal("duration")
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -340,6 +353,20 @@ pub fn none_to_gleam_type_test() {
   module
   |> module.module_node_to_string()
   |> should.equal("Nil")
+}
+
+pub fn duration_to_gleam_type_test() {
+  let module =
+    surreal_type.Duration
+    |> surreal_type.to_gleam_type
+
+  module
+  |> module.module_imports_to_string()
+  |> should.equal("import suweal/duration")
+
+  module
+  |> module.module_node_to_string()
+  |> should.equal("duration.Duration")
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -590,6 +617,20 @@ pub fn none_to_gleam_module_test() {
   module
   |> module.module_node_to_string()
   |> should.equal("Nil")
+}
+
+pub fn duration_to_gleam_module_test() {
+  let module =
+    surreal_type.Duration
+    |> surreal_type.to_gleam_module(option.None)
+
+  module
+  |> module.module_imports_to_string()
+  |> should.equal("import suweal/duration")
+
+  module
+  |> module.module_node_to_string()
+  |> should.equal("duration.Duration")
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -1001,4 +1042,18 @@ pub fn none_value_to_gleam_module_test() {
   module
   |> module.module_node_to_string()
   |> should.equal("surreal_ql.Null")
+}
+
+pub fn duration_value_to_gleam_module_test() {
+  let module =
+    surreal_type.Duration
+    |> surreal_type.value_to_gleam_module(option.None, "value")
+
+  module
+  |> module.module_imports_to_string()
+  |> should.equal("import suweal/surreal_ql")
+
+  module
+  |> module.module_node_to_string()
+  |> should.equal("surreal_ql.Duration(value)")
 }

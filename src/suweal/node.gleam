@@ -952,6 +952,12 @@ fn surreal_type_to_module(type_: surreal_type.SurrealType) -> module.Module {
         module.identifier.create("Point"),
       )
       |> module.add_import(["suweal", "surreal_type"])
+    surreal_type.Duration ->
+      module.binop.access(
+        module.identifier.create("surreal_type"),
+        module.identifier.create("Duration"),
+      )
+      |> module.add_import(["suweal", "surreal_type"])
     surreal_type.Object ->
       module.binop.access(
         module.identifier.create("surreal_type"),
@@ -1137,6 +1143,57 @@ fn surreal_value_to_module(value: surreal_ql.SurrealQL) -> module.Module {
               surreal_value_to_module(value.1),
             ])
           }),
+        ),
+      )
+      |> module.add_import(["suweal", "surreal_ql"])
+    surreal_ql.Duration(value) ->
+      module.binop.access(
+        module.identifier.create("surreal_ql"),
+        module.identifier.create("Duration"),
+      )
+      |> module.function_call.create()
+      |> module.function_call.add(
+        module.binop.access(
+          module.identifier.create("duration"),
+          module.identifier.create("Duration"),
+        )
+        |> module.add_import(["suweal", "duration"])
+        |> module.function_call.create()
+        |> module.function_call.add_with_alias(
+          "nanoseconds",
+          module.literal.int(value.nanoseconds),
+        )
+        |> module.function_call.add_with_alias(
+          "microseconds",
+          module.literal.int(value.microseconds),
+        )
+        |> module.function_call.add_with_alias(
+          "milliseconds",
+          module.literal.int(value.milliseconds),
+        )
+        |> module.function_call.add_with_alias(
+          "seconds",
+          module.literal.int(value.seconds),
+        )
+        |> module.function_call.add_with_alias(
+          "minutes",
+          module.literal.int(value.minutes),
+        )
+        |> module.function_call.add_with_alias(
+          "hours",
+          module.literal.int(value.hours),
+        )
+        |> module.function_call.add_with_alias(
+          "days",
+          module.literal.int(value.days),
+        )
+        |> module.function_call.add_with_alias(
+          "weeks",
+          module.literal.int(value.weeks),
+        )
+        |> module.function_call.add_with_alias(
+          "years",
+          module.literal.int(value.years),
         ),
       )
       |> module.add_import(["suweal", "surreal_ql"])

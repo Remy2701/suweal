@@ -7,6 +7,7 @@ import gleam/option
 import gleam/pair
 import gleam/string
 import pont/value
+import suweal/duration
 
 /// The values for Surreal Query Language (SurrealQL)
 pub type SurrealQL {
@@ -24,6 +25,7 @@ pub type SurrealQL {
   Raw(String)
   Array(List(SurrealQL))
   Bytes(BitArray)
+  Duration(duration.Duration)
 }
 
 /// Transforms the given option into a SurrealQL value, if the provided [value] 
@@ -83,6 +85,7 @@ pub fn to_string(value: SurrealQL) -> String {
       "[" <> item_strings <> "]"
     }
     Bytes(b) -> "b\"" <> bit_array.base16_encode(b) <> "\""
+    Duration(d) -> duration.to_string(d)
   }
 }
 
@@ -103,6 +106,7 @@ pub fn to_json(value: SurrealQL) -> json.Json {
     Raw(s) -> json.string(s)
     Array(items) -> json.array(items, to_json)
     Bytes(b) -> json.string(bit_array.base16_encode(b))
+    Duration(d) -> duration.to_json(d)
   }
 }
 
