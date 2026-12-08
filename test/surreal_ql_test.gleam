@@ -2,6 +2,7 @@ import gleam/json
 import gleam/option
 import gleeunit/should
 import pont/value
+import suweal/duration
 import suweal/surreal_ql
 
 //-----------------------------------------------------------------------------------------------//
@@ -92,6 +93,40 @@ pub fn surreal_ql_bytes_to_json_test() {
   |> should.equal(json.string("616263"))
 }
 
+pub fn surreal_ql_zero_duration_to_json_test() {
+  duration.Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+  |> surreal_ql.Duration()
+  |> surreal_ql.to_json
+  |> should.equal(json.string("0ns"))
+}
+
+pub fn surreal_ql_duration_to_json_test() {
+  duration.Duration(
+    nanoseconds: 1,
+    microseconds: 2,
+    milliseconds: 3,
+    seconds: 4,
+    minutes: 5,
+    hours: 6,
+    days: 7,
+    weeks: 8,
+    years: 9,
+  )
+  |> surreal_ql.Duration()
+  |> surreal_ql.to_json
+  |> should.equal(json.string("9y8w7d6h5m4s3ms2us1ns"))
+}
+
 //-----------------------------------------------------------------------------------------------//
 //                                            To String                                            //
 //-----------------------------------------------------------------------------------------------//
@@ -179,6 +214,40 @@ pub fn surreal_ql_bytes_to_string_test() {
   surreal_ql.Bytes(<<97, 98, 99>>)
   |> surreal_ql.to_string
   |> should.equal("b\"616263\"")
+}
+
+pub fn surreal_ql_zero_duration_to_string_test() {
+  duration.Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+  |> surreal_ql.Duration()
+  |> surreal_ql.to_string
+  |> should.equal("0ns")
+}
+
+pub fn surreal_ql_duration_to_string_test() {
+  duration.Duration(
+    nanoseconds: 1,
+    microseconds: 2,
+    milliseconds: 3,
+    seconds: 4,
+    minutes: 5,
+    hours: 6,
+    days: 7,
+    weeks: 8,
+    years: 9,
+  )
+  |> surreal_ql.Duration()
+  |> surreal_ql.to_string
+  |> should.equal("9y8w7d6h5m4s3ms2us1ns")
 }
 
 //-----------------------------------------------------------------------------------------------//

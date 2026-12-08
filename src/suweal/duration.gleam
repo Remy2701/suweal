@@ -24,15 +24,21 @@ fn part_to_string(value: Int, suffix: String) -> String {
 }
 
 pub fn to_string(duration: Duration) -> String {
-  part_to_string(duration.years, "y")
-  <> part_to_string(duration.weeks, "w")
-  <> part_to_string(duration.days, "d")
-  <> part_to_string(duration.hours, "h")
-  <> part_to_string(duration.minutes, "m")
-  <> part_to_string(duration.seconds, "s")
-  <> part_to_string(duration.milliseconds, "ms")
-  <> part_to_string(duration.microseconds, "us")
-  <> part_to_string(duration.nanoseconds, "ns")
+  let res =
+    part_to_string(duration.years, "y")
+    <> part_to_string(duration.weeks, "w")
+    <> part_to_string(duration.days, "d")
+    <> part_to_string(duration.hours, "h")
+    <> part_to_string(duration.minutes, "m")
+    <> part_to_string(duration.seconds, "s")
+    <> part_to_string(duration.milliseconds, "ms")
+    <> part_to_string(duration.microseconds, "us")
+    <> part_to_string(duration.nanoseconds, "ns")
+
+  case res {
+    "" -> "0ns"
+    _ -> res
+  }
 }
 
 pub fn to_json(duration: Duration) -> json.Json {
