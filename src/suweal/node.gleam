@@ -519,6 +519,29 @@ pub fn define_access_type_to_module(type_: DefineAccessType) {
 }
 
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+//                                 Define Access Duration Target                                 //
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+
+pub type DefineAccessDuration {
+  DefineAccessDuration(for_token: Option(Node), for_session: Option(Node))
+}
+
+pub fn define_access_duration_to_module(duration: DefineAccessDuration) {
+  module.identifier.create("node")
+  |> module.binop.access(module.identifier.create("DefineAccessDuration"))
+  |> module.function_call.create()
+  |> module.function_call.add_with_alias(
+    "for_token",
+    option_of(duration.for_token, to_module),
+  )
+  |> module.function_call.add_with_alias(
+    "for_session",
+    option_of(duration.for_session, to_module),
+  )
+  |> module.add_import(["suweal", "node"])
+}
+
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 //                                             Node                                              //
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 
@@ -554,6 +577,7 @@ pub type Node {
     strategy: DefineAccessStrategy,
     target: DefineAccessTarget,
     type_: DefineAccessType,
+    duration: DefineAccessDuration,
   )
 
   FunctionCall(node: Node, arguments: List(Node))
@@ -690,7 +714,7 @@ pub fn to_string(node: Node) -> String {
         False -> ""
       }
 
-    DefineAccess(name:, strategy:, target:, type_:) ->
+    DefineAccess(name:, strategy:, target:, type_:, duration:) ->
       "DEFINE ACCESS "
       <> define_access_strategy_to_string(strategy)
       <> name
@@ -724,6 +748,20 @@ pub fn to_string(node: Node) -> String {
           <> " KEY "
           <> to_string(config.key)
         option.None -> ""
+      }
+      <> case duration {
+        DefineAccessDuration(for_token: option.None, for_session: option.None) ->
+          ""
+        _ ->
+          " DURATION"
+          <> case duration.for_token {
+            option.Some(node) -> " FOR TOKEN " <> to_string(node)
+            option.None -> ""
+          }
+          <> case duration.for_session {
+            option.Some(node) -> " FOR SESSION " <> to_string(node)
+            option.None -> ""
+          }
       }
 
     FunctionCall(node:, arguments:) ->
@@ -1346,7 +1384,7 @@ pub fn to_module(node: Node) -> module.Module {
         module.literal.bool(unique),
       )
       |> module.add_import(["suweal", "node"])
-    DefineAccess(name:, strategy:, target:, type_:) ->
+    DefineAccess(name:, strategy:, target:, type_:, duration:) ->
       module.binop.access(
         module.identifier.create("node"),
         module.identifier.create("DefineAccess"),
@@ -1367,6 +1405,10 @@ pub fn to_module(node: Node) -> module.Module {
       |> module.function_call.add_with_alias(
         "type_",
         define_access_type_to_module(type_),
+      )
+      |> module.function_call.add_with_alias(
+        "duration",
+        define_access_duration_to_module(duration),
       )
       |> module.add_import(["suweal", "node"])
     FunctionCall(node:, arguments:) ->
@@ -1846,6 +1888,8 @@ pub type DefineAccessNS {
     with_signin: fn(Node, Node) -> Node,
     with_signup: fn(Node, Node) -> Node,
     with_jwt_config: fn(Node, JWTConfiguration) -> Node,
+    with_token_duration: fn(Node, Node) -> Node,
+    with_session_duration: fn(Node, Node) -> Node,
   )
 }
 
@@ -1856,6 +1900,8 @@ pub const define_access = DefineAccessNS(
   with_signin: define_access_with_signin,
   with_signup: define_access_with_signup,
   with_jwt_config: define_access_with_jwt_config,
+  with_token_duration: define_access_with_token_duration,
+  with_session_duration: define_access_with_session_duration,
 )
 
 pub fn define_access_create(name: String) -> Node {
@@ -1867,6 +1913,10 @@ pub fn define_access_create(name: String) -> Node {
       signup: option.None,
       signin: option.None,
       jwt_config: option.None,
+    ),
+    duration: DefineAccessDuration(
+      for_token: option.None,
+      for_session: option.None,
     ),
   )
 }
@@ -1908,6 +1958,37 @@ pub fn define_access_with_signup(node: Node, signup: Node) -> Node {
       DefineAccess(
         ..node,
         type_: DefineAccessRecord(..node.type_, signup: option.Some(signup)),
+      )
+    _ -> node
+  }
+}
+
+pub fn define_access_with_token_duration(node: Node, for_token: Node) -> Node {
+  case node {
+    DefineAccess(..) ->
+      DefineAccess(
+        ..node,
+        duration: DefineAccessDuration(
+          ..node.duration,
+          for_token: option.Some(for_token),
+        ),
+      )
+    _ -> node
+  }
+}
+
+pub fn define_access_with_session_duration(
+  node: Node,
+  for_session: Node,
+) -> Node {
+  case node {
+    DefineAccess(..) ->
+      DefineAccess(
+        ..node,
+        duration: DefineAccessDuration(
+          ..node.duration,
+          for_session: option.Some(for_session),
+        ),
       )
     _ -> node
   }

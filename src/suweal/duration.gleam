@@ -16,6 +16,146 @@ pub type Duration {
   )
 }
 
+pub fn zero() -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn nanoseconds(n: Int) -> Duration {
+  Duration(
+    nanoseconds: n,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn microseconds(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: n,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn milliseconds(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: n,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn seconds(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: n,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn minutes(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: n,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn hours(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: n,
+    days: 0,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn days(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: n,
+    weeks: 0,
+    years: 0,
+  )
+}
+
+pub fn weeks(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: n,
+    years: 0,
+  )
+}
+
+pub fn years(n: Int) -> Duration {
+  Duration(
+    nanoseconds: 0,
+    microseconds: 0,
+    milliseconds: 0,
+    seconds: 0,
+    minutes: 0,
+    hours: 0,
+    days: 0,
+    weeks: 0,
+    years: n,
+  )
+}
+
 fn part_to_string(value: Int, suffix: String) -> String {
   case value {
     0 -> ""
