@@ -260,13 +260,13 @@ fn parse_duration_string_loop(
   }
 }
 
-fn parse_duration_string(s: String) -> Result(Duration, String) {
+pub fn parse(s: String) -> Result(Duration, String) {
   parse_duration_string_loop(string.reverse(s), zero())
 }
 
 pub fn decoder() -> decode.Decoder(Duration) {
   use value <- decode.then(decode.string)
-  case parse_duration_string(value) {
+  case parse(value) {
     Ok(duration) -> decode.success(duration)
     Error(message) -> decode.failure(zero(), message)
   }
