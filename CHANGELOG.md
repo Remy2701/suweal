@@ -1,7 +1,7 @@
 # Changelog
 
 ## Version 0.11.0
-Released on December 6th, 2026
+Released on December 9th, 2026
 
 ### New features
 - Added support for `Duration` type in SurrealQL.
