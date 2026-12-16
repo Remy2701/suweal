@@ -1694,14 +1694,15 @@ pub type DefineTableNS {
   )
 }
 
-pub const define_table = DefineTableNS(
-  create: define_table_create,
-  with_strategy: define_table_with_strategy,
-  with_schema: define_table_with_schema,
-  with_type: define_table_with_type,
-  add_permission: define_table_add_permission,
-  set_as: define_table_set_as,
-)
+pub const define_table =
+  DefineTableNS(
+    create: define_table_create,
+    with_strategy: define_table_with_strategy,
+    with_schema: define_table_with_schema,
+    with_type: define_table_with_type,
+    add_permission: define_table_add_permission,
+    set_as: define_table_set_as,
+  )
 
 pub fn define_table_create(name: String) -> Node {
   DefineTable(
@@ -1771,14 +1772,15 @@ pub type DefineFieldNS {
   )
 }
 
-pub const define_field: DefineFieldNS = DefineFieldNS(
-  create: define_field_create,
-  with_strategy: define_field_with_strategy,
-  with_default: define_field_with_default,
-  with_assert: define_field_with_assert,
-  add_permission: define_field_add_permission,
-  set_flexible: define_field_set_flexible,
-)
+pub const define_field: DefineFieldNS =
+  DefineFieldNS(
+    create: define_field_create,
+    with_strategy: define_field_with_strategy,
+    with_default: define_field_with_default,
+    with_assert: define_field_with_assert,
+    add_permission: define_field_add_permission,
+    set_flexible: define_field_set_flexible,
+  )
 
 pub fn define_field_create(
   name: Node,
@@ -1851,11 +1853,12 @@ pub type DefineIndexNS {
   )
 }
 
-pub const define_index = DefineIndexNS(
-  create: define_index_create,
-  add_field: define_index_add_field,
-  set_unique: define_index_set_unique,
-)
+pub const define_index =
+  DefineIndexNS(
+    create: define_index_create,
+    add_field: define_index_add_field,
+    set_unique: define_index_set_unique,
+  )
 
 pub fn define_index_create(name: String, table: String) -> Node {
   DefineIndex(name: name, table: table, fields: [], unique: False)
@@ -1893,16 +1896,17 @@ pub type DefineAccessNS {
   )
 }
 
-pub const define_access = DefineAccessNS(
-  create: define_access_create,
-  with_strategy: define_access_with_strategy,
-  with_target: define_access_with_target,
-  with_signin: define_access_with_signin,
-  with_signup: define_access_with_signup,
-  with_jwt_config: define_access_with_jwt_config,
-  with_token_duration: define_access_with_token_duration,
-  with_session_duration: define_access_with_session_duration,
-)
+pub const define_access =
+  DefineAccessNS(
+    create: define_access_create,
+    with_strategy: define_access_with_strategy,
+    with_target: define_access_with_target,
+    with_signin: define_access_with_signin,
+    with_signup: define_access_with_signup,
+    with_jwt_config: define_access_with_jwt_config,
+    with_token_duration: define_access_with_token_duration,
+    with_session_duration: define_access_with_session_duration,
+  )
 
 pub fn define_access_create(name: String) -> Node {
   DefineAccess(
@@ -2016,10 +2020,8 @@ pub type FunctionCallNS {
   FunctionCallNS(create: fn(Node) -> Node, add: fn(Node, Node) -> Node)
 }
 
-pub const function_call = FunctionCallNS(
-  create: function_call_create,
-  add: function_call_add_argument,
-)
+pub const function_call =
+  FunctionCallNS(create: function_call_create, add: function_call_add_argument)
 
 pub fn function_call_create(lhs: Node) -> Node {
   FunctionCall(node: lhs, arguments: [])
@@ -2131,13 +2133,14 @@ pub type ValueNS {
   )
 }
 
-pub const value = ValueNS(
-  create: value_create,
-  string: value_create_string,
-  int: value_create_int,
-  float: value_create_float,
-  bool: value_create_bool,
-)
+pub const value =
+  ValueNS(
+    create: value_create,
+    string: value_create_string,
+    int: value_create_int,
+    float: value_create_float,
+    bool: value_create_bool,
+  )
 
 pub fn value_create(value: surreal_ql.SurrealQL) -> Node {
   Value(value)
@@ -2220,18 +2223,19 @@ pub type SelectNS {
   )
 }
 
-pub const select = SelectNS(
-  create: select_create,
-  add_field: select_add_field,
-  add_value_field: select_add_value_field,
-  add_field_as: select_add_field_as,
-  add_value_field_as: select_add_value_field_as,
-  with_where: select_with_where,
-  add_order: select_add_order,
-  with_limit: select_with_limit,
-  set_group_all: select_set_group_all,
-  set_only: select_set_only,
-)
+pub const select =
+  SelectNS(
+    create: select_create,
+    add_field: select_add_field,
+    add_value_field: select_add_value_field,
+    add_field_as: select_add_field_as,
+    add_value_field_as: select_add_value_field_as,
+    with_where: select_with_where,
+    add_order: select_add_order,
+    with_limit: select_with_limit,
+    set_group_all: select_set_group_all,
+    set_only: select_set_only,
+  )
 
 pub fn select_create(table: String) -> Node {
   Select(
@@ -2399,24 +2403,25 @@ pub type BinopNS {
   )
 }
 
-pub const binop = BinopNS(
-  create: binop_create,
-  equal: binop_equal,
-  not_equal: binop_not_equal,
-  greater_than: binop_greater_than,
-  less_than: binop_less_than,
-  greater_than_or_equal: binop_greater_than_or_equal,
-  less_than_or_equal: binop_less_than_or_equal,
-  access: binop_access,
-  namespace_access: binop_namespace_access,
-  inside: binop_inside,
-  relation_to: binop_relation_to,
-  relation_from: binop_relation_from,
-  relation_to_from: binop_relation_to_from,
-  indexing: binop_index,
-  and: binop_and,
-  or: binop_or,
-)
+pub const binop =
+  BinopNS(
+    create: binop_create,
+    equal: binop_equal,
+    not_equal: binop_not_equal,
+    greater_than: binop_greater_than,
+    less_than: binop_less_than,
+    greater_than_or_equal: binop_greater_than_or_equal,
+    less_than_or_equal: binop_less_than_or_equal,
+    access: binop_access,
+    namespace_access: binop_namespace_access,
+    inside: binop_inside,
+    relation_to: binop_relation_to,
+    relation_from: binop_relation_from,
+    relation_to_from: binop_relation_to_from,
+    indexing: binop_index,
+    and: binop_and,
+    or: binop_or,
+  )
 
 pub fn binop_create(lhs: Node, operator: Operator, rhs: Node) -> Node {
   BinaryOperator(lhs: lhs, operator: operator, rhs: rhs)
@@ -2509,12 +2514,13 @@ pub type UpdateNS {
   )
 }
 
-pub const update = UpdateNS(
-  create: update_create,
-  set_only: update_set_only,
-  add_set: update_add_set,
-  with_where: update_with_where,
-)
+pub const update =
+  UpdateNS(
+    create: update_create,
+    set_only: update_set_only,
+    add_set: update_add_set,
+    with_where: update_with_where,
+  )
 
 pub fn update_create(target: String) -> Node {
   Update(only: False, target: target, set: [], where: option.None)
@@ -2553,11 +2559,12 @@ pub type CreateNS {
   )
 }
 
-pub const create = CreateNS(
-  create: create_create,
-  set_only: create_set_only,
-  add_set: create_add_set,
-)
+pub const create =
+  CreateNS(
+    create: create_create,
+    set_only: create_set_only,
+    add_set: create_add_set,
+  )
 
 pub fn create_create(target: String) -> Node {
   Create(only: False, target: target, set: [])
@@ -2609,10 +2616,8 @@ pub type LambdaNS {
   LambdaNS(create: fn(Node) -> Node, add_parameter: fn(Node, String) -> Node)
 }
 
-pub const lambda = LambdaNS(
-  create: lambda_create,
-  add_parameter: lambda_add_parameter,
-)
+pub const lambda =
+  LambdaNS(create: lambda_create, add_parameter: lambda_add_parameter)
 
 pub fn lambda_create(body: Node) -> Node {
   Lambda(body: body, parameters: [])
@@ -2638,11 +2643,12 @@ pub type DeleteNS {
   )
 }
 
-pub const delete = DeleteNS(
-  create: delete_create,
-  set_only: delete_set_only,
-  with_where: delete_with_where,
-)
+pub const delete =
+  DeleteNS(
+    create: delete_create,
+    set_only: delete_set_only,
+    with_where: delete_with_where,
+  )
 
 pub fn delete_create(target: Node) {
   Delete(only: False, target:, where: option.None)
