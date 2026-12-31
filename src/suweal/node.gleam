@@ -612,6 +612,7 @@ pub type Node {
 
   /// https://surrealdb.com/docs/reference/query-language/statements/select
   Select(
+    live: Bool,
     fields: List(SelectField),
     only: Bool,
     table: String,
@@ -803,8 +804,12 @@ pub fn to_string(node: Node) -> String {
       "[" <> field_strings <> "]"
     }
 
-    Select(fields:, only:, table:, where:, order:, limit:, group_all:) ->
-      "SELECT "
+    Select(live:, fields:, only:, table:, where:, order:, limit:, group_all:) ->
+      case live {
+        True -> " LIVE"
+        False -> ""
+      }
+      <> "SELECT "
       <> string.join(list.map(fields, select_field_to_string), ", ")
       <> " FROM "
       <> case only {
@@ -1498,12 +1503,13 @@ pub fn to_module(node: Node) -> module.Module {
         module.literal.list(list.map(fields, to_module)),
       )
       |> module.add_import(["suweal", "node"])
-    Select(fields:, only:, table:, where:, order:, limit:, group_all:) ->
+    Select(live:, fields:, only:, table:, where:, order:, limit:, group_all:) ->
       module.binop.access(
         module.identifier.create("node"),
         module.identifier.create("Select"),
       )
       |> module.function_call.create()
+      |> module.function_call.add_with_alias("live", module.literal.bool(live))
       |> module.function_call.add_with_alias(
         "fields",
         module.literal.list(list.map(fields, select_field_to_module)),
@@ -2211,6 +2217,7 @@ pub fn array_add(array: Node, value: Node) -> Node {
 pub type SelectNS {
   SelectNS(
     create: fn(String) -> Node,
+    set_live: fn(Node, Bool) -> Node,
     add_field: fn(Node, Node) -> Node,
     add_value_field: fn(Node, Node) -> Node,
     add_field_as: fn(Node, Node, String) -> Node,
@@ -2226,6 +2233,7 @@ pub type SelectNS {
 pub const select =
   SelectNS(
     create: select_create,
+    set_live: select_set_live,
     add_field: select_add_field,
     add_value_field: select_add_value_field,
     add_field_as: select_add_field_as,
@@ -2239,6 +2247,7 @@ pub const select =
 
 pub fn select_create(table: String) -> Node {
   Select(
+    live: False,
     fields: [],
     only: False,
     table:,
@@ -2247,6 +2256,13 @@ pub fn select_create(table: String) -> Node {
     limit: option.None,
     group_all: False,
   )
+}
+
+pub fn select_set_live(select: Node, live: Bool) -> Node {
+  case select {
+    Select(..) -> Select(..select, live: live)
+    _ -> select
+  }
 }
 
 pub fn select_add_field(select: Node, field: Node) -> Node {

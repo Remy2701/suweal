@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 0.12.0
+
+### New features
+- Added support for the `kill` operation in SurrealDB WebSocket connections.
+- Added `live` support for `SELECT` queries in SurrealQL.
+
+### Bug fixes
+- Fixed discarded socket errors in SurrealDB WebSocket connections.
+
 ## Version 0.11.0
 Released on December 9th, 2026
 

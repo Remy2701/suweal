@@ -28,10 +28,5 @@ pub fn reply(
   message: surreal_wss.SurrealWssMessage,
   response: surreal_wss.SurrealWssResponse(dynamic.Dynamic),
 ) {
-  case message {
-    surreal_wss.Query(receiver:, ..) -> process.send(receiver, response)
-    surreal_wss.Signup(receiver:, ..) -> process.send(receiver, response)
-    surreal_wss.Signin(receiver:, ..) -> process.send(receiver, response)
-    surreal_wss.Use(receiver:, ..) -> process.send(receiver, response)
-  }
+  process.send(message.receiver, response)
 }

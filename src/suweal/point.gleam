@@ -11,11 +11,12 @@ pub fn decoder() -> decode.Decoder(Point) {
 
   case coordinates {
     [latitude, longitude] -> decode.success(Point(latitude, longitude))
-    _ ->
+    _ -> {
       decode.failure(
         Point(0.0, 0.0),
         "Expected a list of two floats for coordinates",
       )
+    }
   }
 }
 
