@@ -155,12 +155,25 @@ fn surreal_wss_message_to_instruction(
 // –––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 
 /// The internal state of a SurrealDB WebSocket connection.
-type SurrealWssState {
+@internal
+pub type SurrealWssState {
   SurrealWssState(
     connection: suweal.Connection,
     receivers: dict.Dict(Int, ReceiverSubject),
+    live_receivers: dict.Dict(String, ReceiverSubject),
     last_id: Int,
     pending_use: Option(#(String, String)),
+  )
+}
+
+@internal
+pub fn surreal_wss_state(connection: suweal.Connection) {
+  SurrealWssState(
+    connection: connection,
+    receivers: dict.new(),
+    live_receivers: dict.new(),
+    pending_use: None,
+    last_id: 0,
   )
 }
 
@@ -181,6 +194,27 @@ fn add_receiver(
 
 fn remove_receiver(state: SurrealWssState, id: Int) -> SurrealWssState {
   SurrealWssState(..state, receivers: dict.drop(state.receivers, [id]))
+}
+
+fn add_live_receiver(
+  state: SurrealWssState,
+  key: String,
+  receiver: ReceiverSubject,
+) -> SurrealWssState {
+  SurrealWssState(
+    ..state,
+    live_receivers: dict.insert(state.live_receivers, key, receiver),
+  )
+}
+
+fn remove_live_receiver(
+  state: SurrealWssState,
+  key: String,
+) -> SurrealWssState {
+  SurrealWssState(
+    ..state,
+    live_receivers: dict.drop(state.live_receivers, [key]),
+  )
 }
 
 fn set_pending_use(
@@ -214,7 +248,26 @@ pub type SurrealWssResponse(a) {
   AuthResponse(id: Int, result: String)
   ErrorResponse(id: Int, error: SurrealWssResponseError)
   QueryResponse(id: Int, result: List(suweal.SurrealResponse(a)))
+  LiveResponse(
+    session: option.Option(String),
+    action: String,
+    id: String,
+    record: option.Option(String),
+    result: option.Option(a),
+  )
   UseResponse(id: Int)
+}
+
+fn surreal_wss_response_id(
+  response: SurrealWssResponse(a),
+) -> option.Option(Int) {
+  case response {
+    AuthResponse(id, _) -> Some(id)
+    ErrorResponse(id, _) -> Some(id)
+    QueryResponse(id, _) -> Some(id)
+    LiveResponse(..) -> None
+    UseResponse(id) -> Some(id)
+  }
 }
 
 pub type SurrealWssResponseError {
@@ -281,43 +334,67 @@ fn surreal_wss_response_error_decoder() -> decode.Decoder(
   decode.success(SurrealWssResponseError(cause, code, kind, message))
 }
 
-fn surreal_wss_response_decoder(
+fn surreal_wss_live_response_decoder(
   decoder: decode.Decoder(a),
 ) -> decode.Decoder(SurrealWssResponse(a)) {
-  use id <- decode.field("id", decode.int)
+  use result <- decode.field("result", {
+    use action <- decode.field("action", decode.string)
+    use id <- decode.field("id", decode.string)
+    use record <- decode.field("record", decode.optional(decode.string))
+    use result <- decode.field("result", decode.optional(decoder))
+    use session <- decode.field("session", decode.optional(decode.string))
 
-  use result <- decode.optional_field(
-    "result",
-    None,
-    decode.one_of(
-      decode.list(suweal.surreal_response_decoder(decoder))
-        |> decode.map(QueryResponse(id, _))
-        |> decode.map(Some),
-      [
-        decode.string
-          |> decode.map(AuthResponse(id, _))
-          |> decode.map(Some),
-        decode.success(UseResponse(id)) |> decode.map(Some),
-      ],
-    ),
-  )
+    decode.success(LiveResponse(session, action, id, record, result))
+  })
 
-  use error <- decode.optional_field(
-    "error",
-    None,
-    surreal_wss_response_error_decoder()
-      |> decode.map(ErrorResponse(id, _))
-      |> decode.map(Some),
-  )
+  decode.success(result)
+}
 
-  case result, error {
-    Some(result), _ -> decode.success(result)
-    None, Some(error) -> decode.success(error)
-    None, None ->
-      decode.failure(
-        QueryResponse(0, []),
-        "Missing both result and error fields",
+@internal
+pub fn surreal_wss_response_decoder(
+  decoder: decode.Decoder(a),
+) -> decode.Decoder(SurrealWssResponse(a)) {
+  use id <- decode.optional_field("id", None, decode.optional(decode.int))
+
+  case id {
+    Some(id) -> {
+      use result <- decode.optional_field(
+        "result",
+        None,
+        decode.one_of(
+          decode.list(suweal.surreal_response_decoder(decoder))
+            |> decode.map(QueryResponse(id, _))
+            |> decode.map(Some),
+          [
+            decode.string
+              |> decode.map(AuthResponse(id, _))
+              |> decode.map(Some),
+            decode.success(UseResponse(id)) |> decode.map(Some),
+          ],
+        ),
       )
+
+      use error <- decode.optional_field(
+        "error",
+        None,
+        surreal_wss_response_error_decoder()
+          |> decode.map(ErrorResponse(id, _))
+          |> decode.map(Some),
+      )
+
+      case result, error {
+        Some(result), _ -> decode.success(result)
+        None, Some(error) -> decode.success(error)
+        None, None ->
+          decode.failure(
+            QueryResponse(0, []),
+            "Missing both result and error fields",
+          )
+      }
+    }
+    None -> {
+      surreal_wss_live_response_decoder(decoder)
+    }
   }
 }
 
@@ -413,13 +490,14 @@ pub fn start(
 
   let collie =
     req
-    |> collie.new(SurrealWssState(
-      connection: builder.connection,
-      receivers: dict.new(),
-      pending_use: None,
-      last_id: 0,
-    ))
-    |> collie.on_message(handle_message)
+    |> collie.new(surreal_wss_state(builder.connection))
+    |> collie.on_message(fn(connection, state, message) {
+      handle_message(
+        send_text_frame: collie.send_text_frame(connection, _),
+        state:,
+        message:,
+      )
+    })
     |> collie.on_close(fn(_, reason) { builder.on_close(reason) })
 
   let collie = case builder.name {
@@ -470,14 +548,66 @@ fn handle_text_response(
   data: String,
 ) -> collie.Next(SurrealWssState, a) {
   case json.parse(data, surreal_wss_response_decoder(decode.dynamic)) {
-    Ok(response) -> {
-      let receiver = dict.get(state.receivers, response.id)
-      case receiver {
-        Ok(receiver) -> process.send(receiver, response)
-        _ -> Nil
-      }
+    Ok(QueryResponse(
+      id:,
+      result: [
+        suweal.SurrealResponse(
+          type_: Some("live"),
+          result: option.Some(value),
+          ..,
+        ),
+      ],
+    )) -> {
+      let receiver = dict.get(state.receivers, id)
+      let session = decode.run(value, decode.string)
+
       state
-      |> remove_receiver(response.id)
+      |> remove_receiver(id)
+      |> case session, receiver {
+        Ok(session), Ok(receiver) -> add_live_receiver(_, session, receiver)
+        _, _ -> function.identity
+      }
+      |> collie.continue()
+    }
+    Ok(LiveResponse(session:, action: "KILLED", id:, record:, result:)) -> {
+      let _ =
+        dict.get(state.live_receivers, id)
+        |> result.map(fn(receiver) {
+          process.send(
+            receiver,
+            LiveResponse(session:, action: "KILLED", id:, record:, result:),
+          )
+        })
+
+      state
+      |> remove_live_receiver(id)
+      |> collie.continue()
+    }
+    Ok(LiveResponse(session:, action:, id:, record:, result:)) -> {
+      let _ =
+        dict.get(state.live_receivers, id)
+        |> result.map(fn(receiver) {
+          process.send(
+            receiver,
+            LiveResponse(session:, action:, id:, record:, result:),
+          )
+        })
+
+      state
+      |> collie.continue()
+    }
+    Ok(response) -> {
+      let _ =
+        surreal_wss_response_id(response)
+        |> option.to_result(Nil)
+        |> result.try(dict.get(state.receivers, _))
+        |> result.map(process.send(_, response))
+
+      state
+      |> case surreal_wss_response_id(response) {
+        Some(id) -> remove_receiver(_, id)
+        None -> function.identity
+      }
       |> apply_pending_use()
       |> collie.continue()
     }
@@ -500,7 +630,7 @@ fn handle_binary_response(
 
 fn handle_user_message(
   state: SurrealWssState,
-  connection: collie.Connection,
+  send_text_frame: fn(String) -> Result(Nil, collie.SocketReason),
   message: SurrealWssMessage,
 ) {
   let error =
@@ -511,7 +641,7 @@ fn handle_user_message(
     )
     |> instruction_to_json()
     |> json.to_string()
-    |> collie.send_text_frame(connection, _)
+    |> send_text_frame()
 
   case error {
     Ok(_) -> {
@@ -541,14 +671,16 @@ fn handle_user_message(
   }
 }
 
-fn handle_message(
-  connection: collie.Connection,
-  state: SurrealWssState,
-  message: collie.Message(SurrealWssMessage),
+@internal
+pub fn handle_message(
+  send_text_frame send_text_frame: fn(String) ->
+    Result(Nil, collie.SocketReason),
+  state state: SurrealWssState,
+  message message: collie.Message(SurrealWssMessage),
 ) -> collie.Next(SurrealWssState, SurrealWssMessage) {
   case message {
     collie.Text(data) -> handle_text_response(state, data)
     collie.Binary(data) -> handle_binary_response(state, data)
-    collie.User(message) -> handle_user_message(state, connection, message)
+    collie.User(message) -> handle_user_message(state, send_text_frame, message)
   }
 }

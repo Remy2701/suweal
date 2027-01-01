@@ -5,6 +5,7 @@ Released on December 31st, 2026
 
 ### New features
 - Added support for the `kill` operation in SurrealDB WebSocket connections.
+- Added support for `live` queries using WSS.
 - Added `live` support for `SELECT` queries in SurrealQL.
 
 ### Bug fixes
